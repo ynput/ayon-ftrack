@@ -12,12 +12,12 @@ from pyparsing import (
     Forward,
     FollowedBy,
     Suppress,
-    oneOf,
+    one_of,
     OneOrMore,
-    Optional,
+    Opt,
     alphanums,
-    quotedString,
-    removeQuotes,
+    quoted_string,
+    remove_quotes,
 )
 
 import ftrack_api.exception
@@ -39,13 +39,13 @@ class Parser(object):
     def _construct_parser(self):
         """Construct and return parser."""
         field = Word(alphanums + "_.")
-        operator = oneOf(list(self._operators.keys()))
+        operator = one_of(list(self._operators.keys()))
         value = Word(alphanums + "-_,./*@+")
-        quoted_value = quotedString("quoted_value").setParseAction(removeQuotes)
+        quoted_value = quoted_string("quoted_value").set_parse_action(remove_quotes)
 
         condition = Group(field + operator + (quoted_value | value))("condition")
 
-        not_ = Optional(Suppress(CaselessKeyword("not")))("not")
+        not_ = Opt(Suppress(CaselessKeyword("not")))("not")
         and_ = Suppress(CaselessKeyword("and"))("and")
         or_ = Suppress(CaselessKeyword("or"))("or")
 
@@ -88,7 +88,7 @@ class Parser(object):
         expression = expression.strip()
         if expression:
             try:
-                result = self._parser.parseString(expression, parseAll=True)
+                result = self._parser.parse_string(expression, parse_all=True)
             except Exception as error:
                 raise ftrack_api.exception.ParseError(
                     "Failed to parse: {0}. {1}".format(expression, error)
@@ -102,7 +102,7 @@ class Parser(object):
         Method called is determined by the name of the result.
 
         """
-        method_name = "_process_{0}".format(result.getName())
+        method_name = "_process_{0}".format(result.get_name())
         method = getattr(self, method_name)
         return method(result)
 
