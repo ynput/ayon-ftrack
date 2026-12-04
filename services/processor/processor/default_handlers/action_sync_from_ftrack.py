@@ -62,7 +62,7 @@ class SyncFromFtrackAction(ServerAction):
         """Trigger Sync to AYON action when leecher starts.
 
         The action is triggered for all active projects that have enabled
-        auto-sync, unless ftrack is disabled for the project in AYON settings.
+        auto-sync, exist in AYON and have ftrack enabled in AYON settings.
         """
 
         session = self.session
@@ -89,7 +89,7 @@ class SyncFromFtrackAction(ServerAction):
             if not self._is_ftrack_enabled(project_name, ayon_project_names):
                 self.log.debug(
                     f"Skipping Sync to AYON of project '{project_name}'."
-                    " ftrack is disabled for the project in settings."
+                    " Project is not in AYON or has ftrack disabled."
                 )
                 continue
 
@@ -128,16 +128,15 @@ class SyncFromFtrackAction(ServerAction):
     ) -> bool:
         """Check if ftrack is enabled for the project in AYON settings.
 
-        Studio settings are used for projects that are not in AYON yet.
+        Projects that are not in AYON are skipped.
         """
-        settings_project_name = None
-        if project_name in ayon_project_names:
-            settings_project_name = project_name
+        if project_name not in ayon_project_names:
+            return False
         try:
             ftrack_settings = ayon_api.get_addon_settings(
                 ayon_api.get_service_addon_name(),
                 ayon_api.get_service_addon_version(),
-                settings_project_name,
+                project_name,
             )
         except Exception:
             self.log.warning(
