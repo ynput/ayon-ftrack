@@ -1,8 +1,10 @@
 import ftrack_api
+import ayon_api
 
 from ftrack_common import (
     ServerAction,
     get_service_ftrack_icon_url,
+    is_ftrack_enabled_in_settings,
     CUST_ATTR_AUTO_SYNC,
 )
 from processor.lib import SyncFromFtrack
@@ -59,7 +61,8 @@ class SyncFromFtrackAction(ServerAction):
     def _on_leecher_start(self, event):
         """Trigger Sync to AYON action when leecher starts.
 
-        The action is triggered for all project that have enabled auto-sync.
+        The action is triggered for all active projects that have enabled
+        auto-sync, exist in AYON and have ftrack enabled in AYON settings.
         """
 
         session = self.session
@@ -72,6 +75,7 @@ class SyncFromFtrackAction(ServerAction):
         if not projects:
             return True
 
+        ayon_project_names = set(ayon_api.get_project_names())
         selections = []
         for project in projects:
             if project["status"] != "active":
@@ -79,6 +83,21 @@ class SyncFromFtrackAction(ServerAction):
 
             auto_sync = project["custom_attributes"].get(CUST_ATTR_AUTO_SYNC)
             if not auto_sync:
+                continue
+
+            project_name = project["full_name"]
+            if project_name not in ayon_project_names:
+                self.log.debug(
+                    f"Skipping Sync to AYON of project '{project_name}'."
+                    " Project is not in AYON."
+                )
+                continue
+
+            if not self._is_ftrack_enabled(project_name):
+                self.log.debug(
+                    f"Skipping Sync to AYON of project '{project_name}'."
+                    " ftrack is disabled for the project in settings."
+                )
                 continue
 
             selections.append({
@@ -110,3 +129,19 @@ class SyncFromFtrackAction(ServerAction):
                 ),
                 on_error="ignore"
             )
+
+    def _is_ftrack_enabled(self, project_name: str) -> bool:
+        """Check if ftrack is enabled for the project in AYON settings."""
+        try:
+            ftrack_settings = ayon_api.get_addon_settings(
+                ayon_api.get_service_addon_name(),
+                ayon_api.get_service_addon_version(),
+                project_name,
+            )
+        except Exception:
+            self.log.warning(
+                f"Failed to get settings for project '{project_name}'.",
+                exc_info=True,
+            )
+            return False
+        return is_ftrack_enabled_in_settings(ftrack_settings)
