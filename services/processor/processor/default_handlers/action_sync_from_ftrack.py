@@ -86,10 +86,17 @@ class SyncFromFtrackAction(ServerAction):
                 continue
 
             project_name = project["full_name"]
-            if not self._is_ftrack_enabled(project_name, ayon_project_names):
+            if project_name not in ayon_project_names:
                 self.log.debug(
                     f"Skipping Sync to AYON of project '{project_name}'."
-                    " Project is not in AYON or has ftrack disabled."
+                    " Project is not in AYON."
+                )
+                continue
+
+            if not self._is_ftrack_enabled(project_name):
+                self.log.debug(
+                    f"Skipping Sync to AYON of project '{project_name}'."
+                    " ftrack is disabled for the project in settings."
                 )
                 continue
 
@@ -123,15 +130,8 @@ class SyncFromFtrackAction(ServerAction):
                 on_error="ignore"
             )
 
-    def _is_ftrack_enabled(
-        self, project_name: str, ayon_project_names: set[str]
-    ) -> bool:
-        """Check if ftrack is enabled for the project in AYON settings.
-
-        Projects that are not in AYON are skipped.
-        """
-        if project_name not in ayon_project_names:
-            return False
+    def _is_ftrack_enabled(self, project_name: str) -> bool:
+        """Check if ftrack is enabled for the project in AYON settings."""
         try:
             ftrack_settings = ayon_api.get_addon_settings(
                 ayon_api.get_service_addon_name(),
