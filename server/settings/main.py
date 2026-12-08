@@ -34,10 +34,12 @@ class FtrackServiceSettings(BaseSettingsModel):
     """
 
     username: str = SettingsField(
+        "",
         enum_resolver=secrets_enum,
         title="ftrack user name"
     )
     api_key: str = SettingsField(
+        "",
         enum_resolver=secrets_enum,
         title="ftrack API key"
     )
