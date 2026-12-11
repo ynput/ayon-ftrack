@@ -554,6 +554,42 @@ DEFAULT_PUBLISH_SETTINGS = {
                 "task_names": [],
                 "add_ftrack_family": True,
                 "advanced_filtering": []
+            },
+            {
+                "host_names": [
+                    "hiero",
+                    "resolve"
+                ],
+                "product_base_types": [],
+                "task_types": [],
+                "task_names": [],
+                "add_ftrack_family": False,
+                "advanced_filtering": [
+                    {
+                        "families": [
+                            "review"
+                        ],
+                        "add_ftrack_family": True
+                    }
+                ]
+            },
+            {
+                "host_names": [],
+                "product_base_types": [
+                    "render",
+                    "prerender"
+                ],
+                "task_types": [],
+                "task_names": [],
+                "add_ftrack_family": False,
+                "advanced_filtering": [
+                    {
+                        "families": [
+                            "review"
+                        ],
+                        "add_ftrack_family": True
+                    }
+                ]
             }
         ]
     },
