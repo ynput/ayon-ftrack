@@ -320,12 +320,12 @@ class PrepareProjectServer(ServerAction):
         new_name = event_values.get("new_project_name")
         new_slugified_name = None
         if new_name is not None:
-            new_slugified_name = ayon_api.slugify_string(new_name)
+            new_slugified_name = ayon_api.slugify_project_name(new_name)
 
         new_code = event_values.get("new_project_code")
         new_slugified_code = None
         if new_code is not None:
-            new_slugified_code = ayon_api.slugify_string(new_code)
+            new_slugified_code = ayon_api.slugify_project_name(new_code)
 
         name_is_valid = new_slugified_name == new_name
         code_is_valid = new_slugified_code == new_code
@@ -361,8 +361,8 @@ class PrepareProjectServer(ServerAction):
         # TODO validate project code too
         project_name = project_entity["full_name"]
         project_code = project_entity["name"]
-        slugified_name = ayon_api.slugify_string(project_name)
-        slugified_code = ayon_api.slugify_string(project_code)
+        slugified_name = ayon_api.slugify_project_name(project_name)
+        slugified_code = ayon_api.slugify_project_name(project_code)
 
         if slugified_name == project_name:
             slugified_name = None

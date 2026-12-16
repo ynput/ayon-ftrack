@@ -14,6 +14,7 @@ from ayon_api import (
     get_project,
     create_project,
     slugify_string,
+    slugify_project_name,
     get_addons_settings,
 )
 from ayon_api.operations import OperationsSession
@@ -37,6 +38,30 @@ from ftrack_common import (
     join_filter_values,
     query_custom_attribute_values,
 )
+
+
+def is_matching_name(
+    label: str, name: str, ignore_case: bool = False
+) -> bool:
+    """Check if server entity name belongs to ftrack entity name.
+
+    Names synced with older ayon-python-api have '.' and '-' replaced
+    by '_' (e.g. 'sq_01' for 'sq-01'), those still match.
+
+    Args:
+        label (str): Ftrack entity name.
+        name (str): Server entity name.
+        ignore_case (bool): Compare names case-insensitive.
+
+    Returns:
+        bool: Names match.
+
+    """
+    names = {slugify_string(label), slugify_project_name(label)}
+    if ignore_case:
+        name = name.lower()
+        names = {n.lower() for n in names}
+    return name in names
 
 if typing.TYPE_CHECKING:
     import ftrack_api.entity.base.Entity as FtrackEntity
@@ -791,8 +816,7 @@ class SyncFromFtrack:
                     #   entities
                     if ft_child["id"] in all_immutable_ftrack_ids:
                         continue
-                    name = slugify_string(ft_child["name"])
-                    if name != entity.name:
+                    if not is_matching_name(ft_child["name"], entity.name):
                         continue
                     ft_is_folder = ft_child.entity_type != "Task"
                     if is_folder is ft_is_folder:
@@ -813,8 +837,7 @@ class SyncFromFtrack:
 
             else:
                 valid = True
-                ft_name = slugify_string(ft_entity["name"])
-                if ft_name != entity.name:
+                if not is_matching_name(ft_entity["name"], entity.name):
                     self._im_renamed_entity_ids.add(entity.id)
                     valid = False
 
@@ -992,7 +1015,7 @@ class SyncFromFtrack:
             name = slugify_string(label)
             matching_name_entity = None
             for child in parent_entity.children:
-                if child.name.lower() == name.lower():
+                if is_matching_name(label, child.name, ignore_case=True):
                     matching_name_entity = child
                     break
 
