@@ -20,6 +20,7 @@ from ayon_api import (
 )
 
 from ayon_api.entity_hub import EntityHub, VersionEntity
+from processor.lib import is_matching_name
 
 from ftrack_common import (
     BaseEventHandler,
@@ -768,7 +769,7 @@ class SyncProcess:
             #   immutable
             if (
                 child.entity_type == entity_type
-                and child.name == name
+                and is_matching_name(label, child.name)
             ):
                 matching_entity = child
                 break
@@ -887,9 +888,7 @@ class SyncProcess:
             f" where parent_id is {parent_id}"
         )).all()
         for child in ft_other_children:
-            label = child["name"]
-            name = slugify_string(label)
-            if name == entity.name:
+            if is_matching_name(child["name"], entity.name):
                 new_ft_match = child
                 break
 
@@ -949,7 +948,7 @@ class SyncProcess:
                 #   did not change for server (after slugify)
                 if "parent_id" not in changes and "name" in changes:
                     new_name = changes["name"]["new"]
-                    if slugify_string(new_name) == entity.name:
+                    if is_matching_name(new_name, entity.name):
                         allow_change = True
 
             if allow_change:
