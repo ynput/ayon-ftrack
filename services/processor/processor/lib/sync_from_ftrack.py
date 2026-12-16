@@ -40,6 +40,14 @@ from ftrack_common import (
 )
 
 
+if typing.TYPE_CHECKING:
+    import ftrack_api.entity.base.Entity as FtrackEntity
+    import ftrack_api.operation.Operation as FtrackOperation
+    import ftrack_api.Session as FtrackSession
+
+NOT_SET = object()
+
+
 def is_matching_name(
     label: str, name: str, ignore_case: bool = False
 ) -> bool:
@@ -62,13 +70,6 @@ def is_matching_name(
         name = name.lower()
         names = {n.lower() for n in names}
     return name in names
-
-if typing.TYPE_CHECKING:
-    import ftrack_api.entity.base.Entity as FtrackEntity
-    import ftrack_api.operation.Operation as FtrackOperation
-    import ftrack_api.Session as FtrackSession
-
-NOT_SET = object()
 
 
 def _get_ftrack_project(session, project_name):
